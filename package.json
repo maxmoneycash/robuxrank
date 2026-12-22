@@ -1,0 +1,64 @@
+{
+  "name": "robuxrank-dev",
+  "version": "0.1.0",
+  "description": "Zero-auth MCP server, AI skills pack, TypeScript SDK, and CLI for Roblox developers powered by RobuxRank's live public API.",
+  "license": "MIT",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "bin": {
+    "robuxrank": "./dist/cli.js",
+    "robuxrank-dev": "./dist/cli.js"
+  },
+  "files": [
+    "dist",
+    "skills",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json && chmod +x dist/cli.js",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "vitest run",
+    "test:live": "ROBUXRANK_LIVE_TESTS=1 vitest run tests/live.test.ts",
+    "mcp": "node dist/cli.js mcp",
+    "prepare": "npm run build"
+  },
+  "keywords": [
+    "roblox",
+    "roblox-dev",
+    "mcp",
+    "model-context-protocol",
+    "claude-code",
+    "cursor",
+    "cli",
+    "robuxrank",
+    "analytics"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/maxmoneycash/robuxrank-dev.git"
+  },
+  "homepage": "https://robuxrank.pages.dev/developers",
+  "bugs": {
+    "url": "https://github.com/maxmoneycash/robuxrank-dev/issues"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.12.1",
+    "zod": "^3.24.2"
+  },
+  "devDependencies": {
+    "@types/node": "^22.15.0",
+    "typescript": "^5.8.3",
+    "vitest": "^3.1.3"
+  }
+}
