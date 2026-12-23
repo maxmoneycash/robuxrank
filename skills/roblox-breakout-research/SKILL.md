@@ -14,14 +14,14 @@ Use live RobuxRank market signals to identify rising genres, regional Explore ch
 
 ## Workflow
 1. **Scan the market pulse**
-   - Call `robuxrank_genres` (CLI: `npx robuxrank-dev genres`) to compare total CCU, game count, and **median CCU** per genre (high median CCU with moderate game count = healthier odds for a new entrant).
-   - Call `robuxrank_new_highs` with `window: "7d"` (CLI: `npx robuxrank-dev records --window 7d`) to spot games setting all-time tracked CCU records, especially young games (`new_game: true` or low `age_days`).
+   - Call `robuxrank_genres` (CLI: `npx -y github:maxmoneycash/robuxrank-dev genres`) to compare total CCU, game count, and **median CCU** per genre (high median CCU with moderate game count = healthier odds for a new entrant).
+   - Call `robuxrank_new_highs` with `window: "7d"` (CLI: `npx -y github:maxmoneycash/robuxrank-dev records --window 7d`) to spot games setting all-time tracked CCU records, especially young games (`new_game: true` or low `age_days`).
 2. **Check Explore charts across segments**
    - Call `robuxrank_explore_charts` for `country: "all", device: "computer"` and compare against mobile (`device: "high_end_phone"` or `low_end_phone`) or regional markets (`country: "us"`, `"br"`, `"ph"`, `"id"`).
    - Note games with `local_pick: true` or strong rank in one region/device that haven't peaked worldwide yet.
 3. **Pull surging title keywords & artwork references**
-   - Call `robuxrank_name_trends` (CLI: `npx robuxrank-dev trends`) to inspect surging `words`, `templates`, and `tags` (30d vs prior 60d lift + live CCU).
-   - For the top 1–2 candidate genres, call `robuxrank_media_gallery` (CLI: `npx robuxrank-dev thumbnails --genre "<Genre>"`) to review top games' current icons and 16:9 thumbnails.
+   - Call `robuxrank_name_trends` (CLI: `npx -y github:maxmoneycash/robuxrank-dev trends`) to inspect surging `words`, `templates`, and `tags` (30d vs prior 60d lift + live CCU).
+   - For the top 1–2 candidate genres, call `robuxrank_media_gallery` (CLI: `npx -y github:maxmoneycash/robuxrank-dev thumbnails --genre "<Genre>"`) to review top games' current icons and 16:9 thumbnails.
 4. **Synthesize opportunity vs saturation**
    - Separate *proven breakout hooks* (high lift + multiple games pulling real CCU) from *one-hit anomalies* (high CCU driven by a single game).
 

@@ -15,6 +15,14 @@ describe("AI Skills pack", () => {
     ]);
   });
 
+  it("runs the CLI from GitHub, since robuxrank-dev is not on npm", () => {
+    for (const name of listAvailableSkills()) {
+      const body = fs.readFileSync(path.resolve(__dirname, "../skills", name, "SKILL.md"), "utf8");
+      expect(body).toContain("npx -y github:maxmoneycash/robuxrank-dev ");
+      expect(body).not.toMatch(/npx (-y )?robuxrank-dev/);
+    }
+  });
+
   it("installs skills into .claude/skills and .cursor/skills", () => {
     const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "robuxrank-skills-"));
     try {

@@ -14,12 +14,12 @@ Evaluate how a Roblox game stacks up against every tracked peer in its genre and
 
 ## Workflow
 1. **Rule out platform-wide incidents first**
-   - Call `robuxrank_platform_status` (CLI: `npx robuxrank-dev status`). If Roblox is degraded or top-50 CCU dropped sharply, call that out immediately so the developer does not misattribute a platform dip to their update.
+   - Call `robuxrank_platform_status` (CLI: `npx -y github:maxmoneycash/robuxrank-dev status`). If Roblox is degraded or top-50 CCU dropped sharply, call that out immediately so the developer does not misattribute a platform dip to their update.
 2. **Resolve the universe ID**
-   - If given a name, call `robuxrank_search_games` (CLI: `npx robuxrank-dev search "<name>"`).
+   - If given a name, call `robuxrank_search_games` (CLI: `npx -y github:maxmoneycash/robuxrank-dev search "<name>"`).
 3. **Fetch the genre benchmark and update log**
-   - Call `robuxrank_game_benchmark` (CLI: `npx robuxrank-dev benchmark <universeId>`) for genre percentiles (`overall_percentile`, per-metric `genre_median`, `genre_p90`, `percentile`, `rank/of`) and 6h/24h update deltas.
-   - Call `robuxrank_game_updates` (CLI: `npx robuxrank-dev updates <universeId> --limit 10`) for the 3h before/after time-weighted CCU deltas.
+   - Call `robuxrank_game_benchmark` (CLI: `npx -y github:maxmoneycash/robuxrank-dev benchmark <universeId>`) for genre percentiles (`overall_percentile`, per-metric `genre_median`, `genre_p90`, `percentile`, `rank/of`) and 6h/24h update deltas.
+   - Call `robuxrank_game_updates` (CLI: `npx -y github:maxmoneycash/robuxrank-dev updates <universeId> --limit 10`) for the 3h before/after time-weighted CCU deltas.
    - Optionally call `robuxrank_game_series` with `range: "7d"`, `resolution: "1h"` to see whether an update spike held or faded.
    - Check `robuxrank_media_changes` if the developer also swapped their icon or thumbnail alongside the update.
 4. **Diagnose strengths vs bottlenecks**
