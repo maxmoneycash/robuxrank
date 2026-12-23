@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { realpathSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 import { DEFAULT_BASE_URL, RobuxRankClient } from "./client.js";
 import {
@@ -356,8 +357,10 @@ export async function runCli(
   }
 }
 
+// npm and npx start the CLI through a symlink in .bin, while import.meta.url is the real file.
 const isDirectRun =
-  process.argv[1] !== undefined && import.meta.url === pathToFileURL(process.argv[1]).href;
+  process.argv[1] !== undefined &&
+  import.meta.url === pathToFileURL(realpathSync(process.argv[1])).href;
 
 if (isDirectRun) {
   runCli(process.argv.slice(2)).then((code) => {
