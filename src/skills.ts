@@ -3,13 +3,14 @@ import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-export type SkillTarget = "claude" | "cursor" | "both";
+export type SkillTarget = "claude" | "cursor" | "codex" | "both" | "all";
 
 export interface InstallSkillsOptions {
+  /** Which AI editor(s) to install into (default: both = claude + cursor). */
   target?: SkillTarget;
   /** Destination project directory (ignored when global=true, which uses $HOME). */
   baseDir?: string;
-  /** Install into ~/.claude/skills and/or ~/.cursor/skills instead of current directory. */
+  /** Install into ~/.claude/skills, ~/.cursor/skills, and/or ~/.codex/skills instead of current directory. */
   global?: boolean;
 }
 
@@ -20,7 +21,6 @@ export interface InstallSkillsResult {
 
 export function getBundledSkillsDir(): string {
   const here = path.dirname(fileURLToPath(import.meta.url));
-  // Works both from dist/skills.js and src/skills.ts
   return path.resolve(here, "..", "skills");
 }
 
@@ -45,11 +45,14 @@ export function installSkills(options: InstallSkillsOptions = {}): InstallSkills
   }
 
   const destRoots: string[] = [];
-  if (target === "claude" || target === "both") {
+  if (target === "claude" || target === "both" || target === "all") {
     destRoots.push(path.join(baseDir, ".claude", "skills"));
   }
-  if (target === "cursor" || target === "both") {
+  if (target === "cursor" || target === "both" || target === "all") {
     destRoots.push(path.join(baseDir, ".cursor", "skills"));
+  }
+  if (target === "codex" || target === "all") {
+    destRoots.push(path.join(baseDir, ".codex", "skills"));
   }
 
   const installedPaths: string[] = [];

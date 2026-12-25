@@ -1,0 +1,27 @@
+# Copy to .github/workflows/robuxrank-daily-report.yml
+# Generates a fresh Markdown studio report every day at 15:00 UTC (7:00 AM PT)
+# and saves it as a workflow artifact (or posts to Discord if DISCORD_WEBHOOK_URL is set).
+name: RobuxRank Daily Studio Report
+
+on:
+  schedule:
+    - cron: "0 15 * * *"
+  workflow_dispatch:
+
+jobs:
+  report:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Generate Markdown audit report
+        run: |
+          npx -y github:maxmoneycash/robuxrank report "${{ vars.ROBUX_GAME || '6035872082' }}" --out robuxrank-report.md
+          cat robuxrank-report.md >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: robuxrank-daily-report
+          path: robuxrank-report.md

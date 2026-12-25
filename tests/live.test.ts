@@ -37,7 +37,7 @@ describe.skipIf(!runLive)("Live smoke tests against https://robuxrank.pages.dev"
     await Promise.all([server.connect(serverTransport), mcpClient.connect(clientTransport)]);
 
     const { tools } = await mcpClient.listTools();
-    expect(tools.length).toBe(20);
+    expect(tools.length).toBe(23);
 
     const statusRes = await mcpClient.callTool({ name: "robuxrank_platform_status", arguments: {} });
     expect(statusRes.isError).toBeFalsy();

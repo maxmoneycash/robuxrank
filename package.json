@@ -1,7 +1,7 @@
 {
   "name": "robuxrank-dev",
-  "version": "0.1.0",
-  "description": "Zero-auth MCP server, AI skills pack, TypeScript SDK, and CLI for Roblox developers powered by RobuxRank's live public API.",
+  "version": "0.2.0",
+  "description": "Live Roblox analytics for developers: zero-auth MCP server (23 tools + 6 prompts), 6 AI skills, CLI, and TypeScript SDK powered by RobuxRank.",
   "license": "MIT",
   "type": "module",
   "main": "./dist/index.js",
@@ -37,11 +37,15 @@
   "keywords": [
     "roblox",
     "roblox-dev",
+    "roblox-analytics",
     "mcp",
+    "mcp-server",
     "model-context-protocol",
     "claude-code",
     "cursor",
+    "codex",
     "cli",
+    "typescript-sdk",
     "robuxrank",
     "analytics"
   ],

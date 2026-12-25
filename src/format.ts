@@ -167,11 +167,19 @@ export function formatBenchmark(data: GameBenchmarkResponse, baseUrl = DEFAULT_B
     `Rank: ${data.rank ? `#${data.rank}` : "—"} · CCU: ${fmtInt(data.ccu)} (24h ${fmtPct(data.change_24h?.percent)})`,
   ].join("\n");
 
+  const fmtMetricVal = (v: number | null | undefined, unit?: string) => {
+    if (v === null || v === undefined || Number.isNaN(v)) return "—";
+    if (unit === "percent") return `${v.toFixed(1)}%`;
+    if (unit === "ratio") return fmtRatioPct(v);
+    if (unit === "usd") return fmtUsd(v);
+    return fmtCompact(v);
+  };
+
   const metricRows = data.metrics.map((m) => [
     m.label + (m.estimate ? " (est.)" : ""),
-    m.unit === "percent" ? `${(m.value ?? 0).toFixed(1)}%` : fmtCompact(m.value),
-    fmtCompact(m.genre_median),
-    fmtCompact(m.genre_p90),
+    fmtMetricVal(m.value, m.unit),
+    fmtMetricVal(m.genre_median, m.unit),
+    fmtMetricVal(m.genre_p90, m.unit),
     m.percentile !== null ? `P${Math.round(m.percentile)}` : "—",
     m.rank && m.of ? `#${m.rank}/${m.of}` : "—",
   ]);
@@ -186,7 +194,7 @@ export function formatBenchmark(data: GameBenchmarkResponse, baseUrl = DEFAULT_B
       fmtDate(u.updated || u.event_ts),
       fmtInt(u.ccu_before_6h),
       fmtInt(u.ccu_after_6h),
-      fmtPct(u.delta_percent_6h),
+      fmtPct(u.ccu_delta_percent_6h ?? u.delta_percent_6h ?? u.ccu_delta_percent_24h ?? u.delta_percent_24h),
     ]);
     parts.push("Recent updates (6h before vs after):\n" + renderTable(["Updated", "Before 6h", "After 6h", "Delta"], updRows, [false, true, true, true]));
   }

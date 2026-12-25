@@ -188,9 +188,11 @@ export interface BenchmarkUpdate {
   ccu_before_6h?: number | null;
   ccu_after_6h?: number | null;
   delta_percent_6h?: number | null;
+  ccu_delta_percent_6h?: number | null;
   ccu_before_24h?: number | null;
   ccu_after_24h?: number | null;
   delta_percent_24h?: number | null;
+  ccu_delta_percent_24h?: number | null;
   [key: string]: unknown;
 }
 
@@ -624,4 +626,80 @@ export interface StudiosResponse {
   coverage_hours?: number;
   provisional?: boolean;
   cache_age_s?: number;
+}
+
+
+export interface ResolvedGame {
+  universe_id: number;
+  place_id?: number | null;
+  name?: string | null;
+  source: "universe_id" | "robuxrank_url" | "roblox_url" | "place_id" | "search";
+  url: string;
+  roblox_url?: string | null;
+}
+
+export interface AuditPassFlag {
+  pass_id: number;
+  name: string;
+  kind: string;
+  price: number;
+  peer_median: number | null;
+  vs_median: number | null;
+  percentile: number | null;
+  verdict: "overpriced_or_anchor" | "underpriced";
+}
+
+export interface GameAuditResult {
+  resolved: ResolvedGame;
+  name: string;
+  genre: string | null;
+  genre_l2: string | null;
+  rank: number | null;
+  ccu: number | null;
+  change_24h_percent: number | null;
+  overall_percentile: number | null;
+  peers: number | null;
+  benchmark: GameBenchmarkResponse | null;
+  passes: PassBenchmarkResponse | null;
+  badges: BadgeFunnelResponse | null;
+  revenue: GameRevenueResponse | null;
+  platform_status: string | null;
+  pass_flags: {
+    overpriced: AuditPassFlag[];
+    underpriced: AuditPassFlag[];
+    missing_kinds: { kind: string; peer_median: number; peer_count: number }[];
+  };
+  opportunities: string[];
+  warnings: string[];
+}
+
+export interface CompareGameRow {
+  resolved: ResolvedGame;
+  name: string;
+  genre: string | null;
+  rank: number | null;
+  ccu: number | null;
+  change_24h_percent: number | null;
+  visits_per_day: number | null;
+  like_ratio: number | null;
+  overall_percentile: number | null;
+  updates_30d: number | null;
+  pass_count: number | null;
+  pass_median: number | null;
+  est_usd_day_mid: number | null;
+  est_usd_day_low: number | null;
+  est_usd_day_high: number | null;
+  badge_cliff_name: string | null;
+  badge_cliff_loss: number | null;
+}
+
+export interface GameCompareResult {
+  games: CompareGameRow[];
+  leaders: {
+    ccu?: string;
+    like_ratio?: string;
+    overall_percentile?: string;
+    est_usd_day_mid?: string;
+  };
+  warnings: string[];
 }

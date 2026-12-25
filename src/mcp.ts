@@ -1,7 +1,8 @@
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import { z } from "zod";
-import { RobuxRankClient } from "./client.js";
+import { PACKAGE_VERSION, RobuxRankClient } from "./client.js";
+import { auditGame, compareGames, formatAudit, formatCompare, formatResolvedGame } from "./workflows.js";
 import {
   formatBadgeFunnel,
   formatBenchmark,
@@ -60,7 +61,7 @@ const universeIdSchema = z
 export function createRobuxRankMcpServer(client = new RobuxRankClient()): McpServer {
   const server = new McpServer({
     name: "robuxrank",
-    version: "0.1.0",
+    version: PACKAGE_VERSION,
   });
 
   server.tool(
@@ -316,6 +317,159 @@ export function createRobuxRankMcpServer(client = new RobuxRankClient()): McpSer
         () => client.devToolsSummary(),
         (d) => formatDevToolsSummary(d, client.baseUrl),
       ),
+  );
+
+
+  server.tool(
+    "robuxrank_resolve_game",
+    "Resolve a Roblox game URL (roblox.com/games/...), Place ID, RobuxRank URL, or game name into its canonical Roblox Universe ID and links.",
+    {
+      input: z.union([z.number().int().positive(), z.string().min(1)]).describe("Roblox game URL, Place ID, Universe ID, RobuxRank URL, or game name."),
+      is_place_id: z.boolean().optional().describe("Set true if a numeric input is a Roblox Place ID rather than a Universe ID."),
+    },
+    (args) =>
+      runTool(
+        () => client.resolveGame(args.input, { isPlaceId: args.is_place_id }),
+        (d) => formatResolvedGame(d),
+      ),
+  );
+
+  server.tool(
+    "robuxrank_game_audit",
+    "Run a complete one-call Roblox developer audit: genre benchmark percentiles, pass pricing outliers & missing tiers, badge funnel cliff, recent update impact, estimated revenue range, and concrete next actions. Accepts a Universe ID, Roblox URL, Place ID, or game name.",
+    {
+      game: z.union([z.number().int().positive(), z.string().min(1)]).describe("Universe ID, Roblox game URL (roblox.com/games/...), RobuxRank URL, or game name."),
+      is_place_id: z.boolean().optional().describe("Set true if a numeric input is a Roblox Place ID."),
+    },
+    (args) =>
+      runTool(
+        () => auditGame(client, args.game, { isPlaceId: args.is_place_id }),
+        (d) => formatAudit(d, client.baseUrl),
+      ),
+  );
+
+  server.tool(
+    "robuxrank_compare_games",
+    "Compare 2 to 5 Roblox games side by side across CCU, 24h trend, visits/day, like ratio, genre percentile, Game Pass median price, badge drop-off, and estimated daily revenue. Accepts Universe IDs, Roblox URLs, or game names.",
+    {
+      games: z
+        .array(z.union([z.number().int().positive(), z.string().min(1)]))
+        .min(2)
+        .max(5)
+        .describe("2 to 5 games (Universe IDs, Roblox URLs, or game names)."),
+    },
+    (args) =>
+      runTool(
+        () => compareGames(client, args.games),
+        (d) => formatCompare(d, client.baseUrl),
+      ),
+  );
+
+  // Built-in MCP Prompts for one-click workflows in Claude Code & Cursor
+  server.prompt(
+    "audit-game",
+    "Run a full live-ops, genre benchmark, pass pricing, and badge funnel audit for a Roblox game.",
+    { game: z.string().describe("Universe ID, Roblox URL, or game name") },
+    ({ game }) => ({
+      messages: [
+        {
+          role: "user",
+          content: {
+            type: "text",
+            text: `Run robuxrank_game_audit for "${game}". Summarize genre standing, flag overpriced/underpriced Game Passes, highlight the steepest badge drop-off, note any recent update impact, and give the top 3 concrete actions to take next. Clearly label revenue numbers as estimates.`,
+          },
+        },
+      ],
+    }),
+  );
+
+  server.prompt(
+    "compare-competitors",
+    "Head-to-head teardown comparing a Roblox game against 1–4 competitors.",
+    {
+      games: z.string().describe("Comma-separated game names, URLs, or Universe IDs (2–5 games)"),
+    },
+    ({ games }) => ({
+      messages: [
+        {
+          role: "user",
+          content: {
+            type: "text",
+            text: `Call robuxrank_compare_games on these games: ${games}. Present a side-by-side comparison table, explain where the first game leads or trails its competitors (CCU, like ratio, pass pricing, update cadence, estimated revenue), and recommend 3 specific moves to close the gap.`,
+          },
+        },
+      ],
+    }),
+  );
+
+  server.prompt(
+    "price-passes",
+    "Audit a game's Game Pass pricing ladder against live genre peer medians.",
+    { game: z.string().describe("Universe ID, Roblox URL, or game name") },
+    ({ game }) => ({
+      messages: [
+        {
+          role: "user",
+          content: {
+            type: "text",
+            text: `Resolve "${game}" with robuxrank_resolve_game if needed, then call robuxrank_pass_benchmark and robuxrank_game_revenue. Return a pass-by-pass pricing table vs genre P25/median/P75, flag overpriced outliers and underpriced workhorses, identify missing genre pass kinds, and suggest 3 specific Robux price tests.`,
+          },
+        },
+      ],
+    }),
+  );
+
+  server.prompt(
+    "post-update-check",
+    "Measure whether a recent Roblox game update actually lifted CCU after ruling out platform outages.",
+    { game: z.string().describe("Universe ID, Roblox URL, or game name") },
+    ({ game }) => ({
+      messages: [
+        {
+          role: "user",
+          content: {
+            type: "text",
+            text: `First call robuxrank_platform_status to rule out a Roblox-wide outage. Then resolve "${game}" if needed and call robuxrank_game_benchmark and robuxrank_game_updates. Report before/after CCU deltas for recent updates, compare update cadence to the genre median, and give a clear verdict on whether the latest update helped.`,
+          },
+        },
+      ],
+    }),
+  );
+
+  server.prompt(
+    "find-breakout-niche",
+    "Spot rising Roblox title keywords, breakout movers, and genre opportunities.",
+    {
+      genre: z.string().optional().describe("Optional target genre (e.g. Shooter, RPG, Simulation)"),
+    },
+    ({ genre }) => ({
+      messages: [
+        {
+          role: "user",
+          content: {
+            type: "text",
+            text: `Call robuxrank_name_trends, robuxrank_market_movers (24h), robuxrank_new_highs (7d), and robuxrank_genres${genre ? ` (focus on ${genre})` : ""}. Identify the top 3 surging mechanics/themes with live CCU proof and suggest concrete positioning angles.`,
+          },
+        },
+      ],
+    }),
+  );
+
+  server.prompt(
+    "fix-onboarding-funnel",
+    "Diagnose the steepest player drop-off in a Roblox game's badge progression funnel.",
+    { game: z.string().describe("Universe ID, Roblox URL, or game name") },
+    ({ game }) => ({
+      messages: [
+        {
+          role: "user",
+          content: {
+            type: "text",
+            text: `Resolve "${game}" if needed, then call robuxrank_badge_funnel and robuxrank_game_benchmark. Identify the steepest drop-off cliff (all-time vs 24h), separate early onboarding friction from intentional late-game rarity, and recommend concrete tutorial/UX fixes.`,
+          },
+        },
+      ],
+    }),
   );
 
   return server;

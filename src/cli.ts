@@ -1,8 +1,10 @@
 #!/usr/bin/env node
-import { realpathSync } from "node:fs";
+import { realpathSync, writeFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
-import { DEFAULT_BASE_URL, RobuxRankClient } from "./client.js";
+import { DEFAULT_BASE_URL, PACKAGE_VERSION, RobuxRankClient } from "./client.js";
 import {
+  fmtInt,
+  fmtPct,
   formatBadgeFunnel,
   formatBenchmark,
   formatCharts,
@@ -25,7 +27,7 @@ import {
   formatUpdates,
 } from "./format.js";
 import { runMcpServer } from "./mcp.js";
-import { installSkills, type SkillTarget } from "./skills.js";
+import { installSkills, listAvailableSkills, type SkillTarget } from "./skills.js";
 import type {
   ChartDevice,
   LeaderboardSort,
@@ -35,12 +37,32 @@ import type {
   SeriesRange,
   SeriesResolution,
 } from "./types.js";
+import {
+  auditGame,
+  compareGames,
+  formatAudit,
+  formatAuditMarkdown,
+  formatCompare,
+  formatCompareMarkdown,
+  formatResolvedGame,
+} from "./workflows.js";
 
 export interface ParsedCliArgs {
   command: string;
   positionals: string[];
   flags: Record<string, string | boolean>;
 }
+
+const BOOLEAN_FLAGS = new Set([
+  "json",
+  "markdown",
+  "md",
+  "help",
+  "version",
+  "global",
+  "place",
+  "once",
+]);
 
 export function parseCliArgs(argv: string[]): ParsedCliArgs {
   const positionals: string[] = [];
@@ -59,7 +81,7 @@ export function parseCliArgs(argv: string[]): ParsedCliArgs {
       } else {
         const key = arg.slice(2);
         const next = argv[i + 1];
-        if (next !== undefined && !next.startsWith("-")) {
+        if (!BOOLEAN_FLAGS.has(key) && next !== undefined && !next.startsWith("-")) {
           flags[key] = next;
           i++;
         } else {
@@ -92,23 +114,82 @@ function strFlag(flags: Record<string, string | boolean>, key: string): string |
   return typeof raw === "string" ? raw : undefined;
 }
 
-export const HELP_TEXT = `robuxrank — Live Roblox market data CLI, MCP server & AI skills (powered by RobuxRank)
+function setupSnippet(editor?: string): string {
+  const pkg = "github:maxmoneycash/robuxrank";
+  const target = (editor ?? "all").toLowerCase();
+  const blocks: Record<string, string> = {
+    claude: [
+      "# Claude Code",
+      `claude mcp add robuxrank -- npx -y ${pkg} mcp`,
+      `npx -y ${pkg} install-skills --target claude`,
+    ].join("\n"),
+    cursor: [
+      "# Cursor (.cursor/mcp.json)",
+      JSON.stringify(
+        { mcpServers: { robuxrank: { command: "npx", args: ["-y", pkg, "mcp"] } } },
+        null,
+        2,
+      ),
+      `# Skills: npx -y ${pkg} install-skills --target cursor`,
+    ].join("\n"),
+    windsurf: [
+      "# Windsurf (~/.codeium/windsurf/mcp_config.json)",
+      JSON.stringify(
+        { mcpServers: { robuxrank: { command: "npx", args: ["-y", pkg, "mcp"] } } },
+        null,
+        2,
+      ),
+    ].join("\n"),
+    vscode: [
+      "# VS Code (.vscode/mcp.json)",
+      JSON.stringify(
+        { servers: { robuxrank: { type: "stdio", command: "npx", args: ["-y", pkg, "mcp"] } } },
+        null,
+        2,
+      ),
+    ].join("\n"),
+    codex: [
+      "# Codex CLI (~/.codex/config.toml)",
+      `[mcp_servers.robuxrank]`,
+      `command = "npx"`,
+      `args = ["-y", "${pkg}", "mcp"]`,
+      `# Skills: npx -y ${pkg} install-skills --target codex`,
+    ].join("\n"),
+  };
+
+  if (target !== "all" && blocks[target]) return blocks[target]!;
+  return Object.values(blocks).join("\n\n") + "\n\nNote: On npm 12, add --allow-git=root after npx -y.";
+}
+
+export const HELP_TEXT = `robuxrank — Live Roblox analytics CLI, MCP server & AI skills (powered by RobuxRank)
 
 Usage:
   robuxrank <command> [args] [options]
 
-Commands:
-  top                         Top games by CCU, peak, earnings, or trend
-                              [--sort ccu|peak_24h|earnings|trend] [--genre <name>] [--limit <n>]
+  <game> accepts a Universe ID (6035872082), Roblox URL (roblox.com/games/...),
+  RobuxRank URL, game name ("RIVALS"), or Place ID (with --place).
+
+Workflows:
+  audit <game>                Full dev audit: genre benchmark, pass pricing, badge cliff & est. revenue
+                              [--markdown] [--place]
+  compare <g1> <g2> [g3..]    Head-to-head comparison of 2–5 games [--markdown]
+  report <game>               Generate a shareable Markdown studio report [--out report.md] [--place]
+  watch <game>                Live CCU monitor [--interval 60] [--count <n>] [--once] [--alert-drop <pct>]
+  resolve <game>              Convert a Roblox URL, Place ID, or name into a Universe ID [--place]
+
+Game data:
+  game <game>                 Full live scorecard for a game
+  benchmark <game>            Genre percentiles & update impact
+  passes <game>               Game pass pricing vs genre peers
+  badges <game>               Badge completion funnel & steepest drop-off
+  updates <game>              Detected updates with before/after CCU [--limit <n>]
+  revenue <game>              Estimated daily/monthly/yearly revenue range
+  series <game>               CCU time series [--range 24h|7d|all] [--resolution raw|5m|1h]
+  embed <game>                Widget payload & HTML embed snippet
+
+Market & discovery:
+  top                         Top games [--sort ccu|peak_24h|earnings|trend] [--genre <name>] [--limit <n>]
   search <query>              Search tracked games by name
-  game <universeId>           Full live scorecard for a game
-  series <universeId>         CCU time series [--range 24h|7d|all] [--resolution raw|5m|1h]
-  benchmark <universeId>      Genre percentiles & update impact
-  passes <universeId>         Game pass pricing vs genre peers
-  badges <universeId>         Badge completion funnel & steepest drop-off
-  updates <universeId>        Detected updates with before/after CCU [--limit <n>]
-  revenue <universeId>        Estimated daily/monthly/yearly revenue range
-  embed <universeId>          Widget payload & HTML embed snippet
   charts                      Roblox Explore charts [--country us|br|all|...] [--device computer|high_end_phone|...]
   movers                      Biggest CCU gainers & losers [--window 1h|6h|24h] [--limit <n>]
   records                     New all-time player records [--window 24h|7d] [--limit <n>]
@@ -119,11 +200,17 @@ Commands:
   genres                      Genre market share, median CCU & estimated earnings
   studios                     Top studios by total CCU [--limit <n>]
   summary                     Live summary across all RobuxRank dev tools
-  mcp                         Start the stdio MCP server (for Claude Code & Cursor)
-  install-skills              Install bundled AI skills [--target claude|cursor|both] [--global]
+
+AI & setup:
+  mcp                         Start the stdio MCP server (23 tools + 6 prompts)
+  install-skills              Install 6 AI skills [--target claude|cursor|codex|both|all] [--global]
+  setup [editor]              Print MCP config for claude, cursor, windsurf, vscode, or codex
+  doctor                      Verify Node version, API connectivity, and bundled skills
 
 Global options:
   --json                      Output raw JSON for scripting
+  --markdown, --md            Output Markdown (for audit, compare)
+  --place                     Treat numeric <game> input as a Roblox Place ID
   --base-url <url>            Override API base URL (default: ${DEFAULT_BASE_URL})
   -h, --help                  Show this help message
   -v, --version               Show version
@@ -142,7 +229,7 @@ export async function runCli(
   const { command, positionals, flags } = parseCliArgs(argv);
 
   if (flags.version) {
-    io.stdout("robuxrank 0.1.0");
+    io.stdout(`robuxrank ${PACKAGE_VERSION}`);
     return 0;
   }
 
@@ -154,9 +241,18 @@ export async function runCli(
   const baseUrl = strFlag(flags, "base-url") ?? process.env.ROBUXRANK_BASE_URL ?? DEFAULT_BASE_URL;
   const client = clientOverride ?? new RobuxRankClient({ baseUrl });
   const asJson = Boolean(flags.json);
+  const asMarkdown = Boolean(flags.markdown || flags.md);
+  const isPlaceId = Boolean(flags.place);
 
   const emit = <T>(data: T, formatter: (d: T) => string) => {
     io.stdout(asJson ? JSON.stringify(data, null, 2) : formatter(data));
+  };
+
+  const resolveId = async (usage: string): Promise<number> => {
+    const raw = positionals.join(" ").trim();
+    if (!raw) throw new Error(`Usage: ${usage}`);
+    const resolved = await client.resolveGame(raw, { isPlaceId });
+    return resolved.universe_id;
   };
 
   try {
@@ -166,10 +262,52 @@ export async function runCli(
         return 0;
       }
 
+      case "setup": {
+        io.stdout(setupSnippet(positionals[0]));
+        return 0;
+      }
+
+      case "doctor": {
+        const t0 = Date.now();
+        const status = await client.platformStatus();
+        const latencyMs = Date.now() - t0;
+        const skills = listAvailableSkills();
+        const report = {
+          version: PACKAGE_VERSION,
+          node: process.version,
+          baseUrl: client.baseUrl,
+          apiReachable: true,
+          latencyMs,
+          robloxStatus: status.official.overall,
+          bundledSkills: skills,
+        };
+        if (asJson) {
+          io.stdout(JSON.stringify(report, null, 2));
+        } else {
+          io.stdout(
+            [
+              `robuxrank ${PACKAGE_VERSION} · Node ${process.version}`,
+              `API: ${client.baseUrl} (OK in ${latencyMs}ms · Roblox: ${status.verdict} (${status.official.overall}))`,
+              `Bundled AI skills (${skills.length}): ${skills.join(", ")}`,
+              `Run "robuxrank setup" for Claude Code / Cursor / Windsurf / VS Code / Codex config.`,
+            ].join("\n"),
+          );
+        }
+        return 0;
+      }
+
       case "install-skills": {
         const targetRaw = strFlag(flags, "target") ?? "both";
-        if (targetRaw !== "claude" && targetRaw !== "cursor" && targetRaw !== "both") {
-          throw new Error(`Invalid --target "${targetRaw}". Expected: claude, cursor, or both.`);
+        if (
+          targetRaw !== "claude" &&
+          targetRaw !== "cursor" &&
+          targetRaw !== "codex" &&
+          targetRaw !== "both" &&
+          targetRaw !== "all"
+        ) {
+          throw new Error(
+            `Invalid --target "${targetRaw}". Expected: claude, cursor, codex, both, or all.`,
+          );
         }
         const res = installSkills({
           target: targetRaw as SkillTarget,
@@ -183,6 +321,112 @@ export async function runCli(
           for (const p of res.installedPaths) io.stdout(`  - ${p}`);
         }
         return 0;
+      }
+
+      case "resolve": {
+        const raw = positionals.join(" ").trim();
+        if (!raw) throw new Error("Usage: robuxrank resolve <url|placeId|universeId|name> [--place]");
+        const data = await client.resolveGame(raw, { isPlaceId });
+        emit(data, formatResolvedGame);
+        return 0;
+      }
+
+      case "audit": {
+        const raw = positionals.join(" ").trim();
+        if (!raw) throw new Error("Usage: robuxrank audit <game> [--markdown] [--json] [--place]");
+        const data = await auditGame(client, raw, { isPlaceId });
+        emit(data, (d) =>
+          asMarkdown ? formatAuditMarkdown(d, client.baseUrl) : formatAudit(d, client.baseUrl),
+        );
+        return 0;
+      }
+
+      case "report": {
+        const raw = positionals.join(" ").trim();
+        if (!raw) throw new Error("Usage: robuxrank report <game> [--out report.md] [--place]");
+        const data = await auditGame(client, raw, { isPlaceId });
+        const md = formatAuditMarkdown(data, client.baseUrl);
+        const outPath = strFlag(flags, "out");
+        if (outPath) {
+          writeFileSync(outPath, md + "\n", "utf8");
+          io.stdout(`Wrote Markdown report for ${data.name} (Universe ${data.resolved.universe_id}) to ${outPath}`);
+        } else {
+          io.stdout(md);
+        }
+        return 0;
+      }
+
+      case "compare": {
+        if (positionals.length < 2) {
+          throw new Error("Usage: robuxrank compare <gameA> <gameB> [gameC...] [--markdown] [--json]");
+        }
+        const data = await compareGames(client, positionals);
+        emit(data, (d) =>
+          asMarkdown ? formatCompareMarkdown(d, client.baseUrl) : formatCompare(d, client.baseUrl),
+        );
+        return 0;
+      }
+
+      case "watch": {
+        const raw = positionals.join(" ").trim();
+        if (!raw) {
+          throw new Error("Usage: robuxrank watch <game> [--interval 60] [--count <n>] [--once] [--alert-drop <pct>]");
+        }
+        const resolved = await client.resolveGame(raw, { isPlaceId });
+        const intervalSec = Math.max(10, numFlag(flags, "interval") ?? 60);
+        const maxCount = flags.once ? 1 : (numFlag(flags, "count") ?? Infinity);
+        const alertDropPct = numFlag(flags, "alert-drop");
+
+        let prevCcu: number | null = null;
+        let sessionPeak = 0;
+        let alerted = false;
+
+        for (let i = 0; i < maxCount; i++) {
+          const bench = await client.benchmark(resolved.universe_id);
+          const ccu = bench.ccu;
+          if (ccu > sessionPeak) sessionPeak = ccu;
+          const deltaAbs = prevCcu !== null ? ccu - prevCcu : null;
+          const deltaPct = prevCcu && prevCcu > 0 ? ((ccu - prevCcu) / prevCcu) * 100 : null;
+          const dropFromPeakPct = sessionPeak > 0 ? ((sessionPeak - ccu) / sessionPeak) * 100 : 0;
+          const ts = new Date().toISOString().replace("T", " ").slice(11, 19) + "Z";
+
+          if (asJson) {
+            io.stdout(
+              JSON.stringify({
+                ts,
+                universe_id: resolved.universe_id,
+                name: bench.name,
+                ccu,
+                rank: bench.rank ?? null,
+                delta_abs: deltaAbs,
+                delta_pct: deltaPct,
+                session_peak: sessionPeak,
+              }),
+            );
+          } else {
+            const deltaStr =
+              deltaAbs === null
+                ? "baseline"
+                : `${deltaAbs >= 0 ? "+" : ""}${fmtInt(deltaAbs)} (${fmtPct(deltaPct)})`;
+            io.stdout(
+              `[${ts}] ${bench.name} · CCU ${fmtInt(ccu)} · ${deltaStr} · Peak ${fmtInt(sessionPeak)} · Rank ${bench.rank ? `#${bench.rank}` : "—"}`,
+            );
+          }
+
+          if (alertDropPct !== undefined && dropFromPeakPct >= alertDropPct) {
+            io.stderr(
+              `ALERT: ${bench.name} CCU dropped ${dropFromPeakPct.toFixed(1)}% from session peak (${fmtInt(sessionPeak)} -> ${fmtInt(ccu)}).`,
+            );
+            alerted = true;
+            if (maxCount === Infinity) break;
+          }
+
+          prevCcu = ccu;
+          if (i + 1 < maxCount) {
+            await new Promise((r) => setTimeout(r, intervalSec * 1000));
+          }
+        }
+        return alerted ? 2 : 0;
       }
 
       case "top": {
@@ -206,16 +450,14 @@ export async function runCli(
       }
 
       case "game": {
-        const id = positionals[0];
-        if (!id) throw new Error("Usage: robuxrank game <universeId>");
+        const id = await resolveId("robuxrank game <game>");
         const data = await client.game(id);
         emit(data, (d) => formatGameScorecard(d, client.baseUrl));
         return 0;
       }
 
       case "series": {
-        const id = positionals[0];
-        if (!id) throw new Error("Usage: robuxrank series <universeId> [--range 24h|7d|all] [--resolution raw|5m|1h]");
+        const id = await resolveId("robuxrank series <game> [--range 24h|7d|all] [--resolution raw|5m|1h]");
         const data = await client.series(id, {
           range: strFlag(flags, "range") as SeriesRange | undefined,
           resolution: strFlag(flags, "resolution") as SeriesResolution | undefined,
@@ -225,48 +467,42 @@ export async function runCli(
       }
 
       case "benchmark": {
-        const id = positionals[0];
-        if (!id) throw new Error("Usage: robuxrank benchmark <universeId>");
+        const id = await resolveId("robuxrank benchmark <game>");
         const data = await client.benchmark(id);
         emit(data, (d) => formatBenchmark(d, client.baseUrl));
         return 0;
       }
 
       case "passes": {
-        const id = positionals[0];
-        if (!id) throw new Error("Usage: robuxrank passes <universeId>");
+        const id = await resolveId("robuxrank passes <game>");
         const data = await client.passBenchmark(id);
         emit(data, (d) => formatPassBenchmark(d, client.baseUrl));
         return 0;
       }
 
       case "badges": {
-        const id = positionals[0];
-        if (!id) throw new Error("Usage: robuxrank badges <universeId>");
+        const id = await resolveId("robuxrank badges <game>");
         const data = await client.badgeFunnel(id);
         emit(data, (d) => formatBadgeFunnel(d, client.baseUrl));
         return 0;
       }
 
       case "updates": {
-        const id = positionals[0];
-        if (!id) throw new Error("Usage: robuxrank updates <universeId> [--limit <n>]");
+        const id = await resolveId("robuxrank updates <game> [--limit <n>]");
         const data = await client.updates(id, { limit: numFlag(flags, "limit") ?? 10 });
         emit(data, (d) => formatUpdates(d, client.baseUrl));
         return 0;
       }
 
       case "revenue": {
-        const id = positionals[0];
-        if (!id) throw new Error("Usage: robuxrank revenue <universeId>");
+        const id = await resolveId("robuxrank revenue <game>");
         const data = await client.revenue(id);
         emit(data, (d) => formatRevenue(d, client.baseUrl));
         return 0;
       }
 
       case "embed": {
-        const id = positionals[0];
-        if (!id) throw new Error("Usage: robuxrank embed <universeId>");
+        const id = await resolveId("robuxrank embed <game>");
         const data = await client.embed(id);
         emit(data, (d) => formatEmbed(d, client.baseUrl));
         return 0;
@@ -357,7 +593,6 @@ export async function runCli(
   }
 }
 
-// npm and npx start the CLI through a symlink in .bin, while import.meta.url is the real file.
 const isDirectRun =
   process.argv[1] !== undefined &&
   import.meta.url === pathToFileURL(realpathSync(process.argv[1])).href;

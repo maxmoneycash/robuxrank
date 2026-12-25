@@ -5,11 +5,13 @@ import { describe, expect, it } from "vitest";
 import { installSkills, listAvailableSkills } from "../src/skills.js";
 
 describe("AI Skills pack", () => {
-  it("bundles the 4 Roblox developer skills with valid frontmatter", () => {
+  it("bundles the 6 Roblox developer skills with valid frontmatter", () => {
     const skills = listAvailableSkills();
     expect(skills).toEqual([
       "roblox-badge-funnel",
       "roblox-breakout-research",
+      "roblox-competitor-teardown",
+      "roblox-launch-checklist",
       "roblox-pass-pricing",
       "roblox-update-benchmark",
     ]);
@@ -19,17 +21,16 @@ describe("AI Skills pack", () => {
     const files = listAvailableSkills().map((name) => path.join("skills", name, "SKILL.md"));
     for (const file of ["README.md", ...files]) {
       const commands = fs.readFileSync(path.resolve(__dirname, "..", file), "utf8").match(/npx -.*?github:maxmoneycash\/robuxrank/g);
-      // npm 11 runs GitHub packages directly; npm 12 needs --allow-git=root, noted once in the README.
       expect(new Set(commands), file).toEqual(new Set(["npx -y github:maxmoneycash/robuxrank"]));
     }
   });
 
-  it("installs skills into .claude/skills and .cursor/skills", () => {
+  it("installs skills into .claude/skills, .cursor/skills, and .codex/skills", () => {
     const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "robuxrank-skills-"));
     try {
-      const res = installSkills({ target: "both", baseDir: tmp });
-      expect(res.skills).toHaveLength(4);
-      expect(res.installedPaths).toHaveLength(8);
+      const res = installSkills({ target: "all", baseDir: tmp });
+      expect(res.skills).toHaveLength(6);
+      expect(res.installedPaths).toHaveLength(18);
       for (const p of res.installedPaths) {
         expect(fs.existsSync(p)).toBe(true);
         const body = fs.readFileSync(p, "utf8");
