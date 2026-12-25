@@ -1,5 +1,5 @@
 {
-  "name": "robuxrank-dev",
+  "name": "robuxrank",
   "version": "0.2.0",
   "description": "Live Roblox analytics for developers: zero-auth MCP server (23 tools + 6 prompts), 6 AI skills, CLI, and TypeScript SDK powered by RobuxRank.",
   "license": "MIT",
@@ -13,8 +13,7 @@
     }
   },
   "bin": {
-    "robuxrank": "./dist/cli.js",
-    "robuxrank-dev": "./dist/cli.js"
+    "robuxrank": "./dist/cli.js"
   },
   "files": [
     "dist",

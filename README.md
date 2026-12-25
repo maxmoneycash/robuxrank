@@ -97,7 +97,7 @@ Fisch🎄[✨MERRYLIGHT]   Simulation  305,718  +101.4%    31.62M  91.1%     P89
 ## TypeScript SDK
 
 ```ts
-import { RobuxRankClient, auditGame, compareGames } from "robuxrank-dev";
+import { RobuxRankClient, auditGame, compareGames } from "robuxrank";
 
 const client = new RobuxRankClient();
 const audit = await auditGame(client, "https://www.roblox.com/games/17625359962/RIVALS");

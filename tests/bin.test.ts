@@ -11,7 +11,7 @@ describe("installed command", () => {
   it("runs when npm starts it through a symlink", () => {
     const dir = mkdtempSync(join(tmpdir(), "robuxrank-bin-"));
     try {
-      const link = join(dir, "robuxrank-dev");
+      const link = join(dir, "robuxrank");
       symlinkSync(cli, link);
       expect(execFileSync(process.execPath, [link, "--help"], { encoding: "utf8" })).toContain("Usage:");
     } finally {

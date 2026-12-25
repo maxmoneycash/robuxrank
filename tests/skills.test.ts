@@ -17,7 +17,7 @@ describe("AI Skills pack", () => {
     ]);
   });
 
-  it("runs the CLI from GitHub, since robuxrank-dev is not on npm", () => {
+  it("runs the CLI from GitHub, since robuxrank is not on npm", () => {
     const files = listAvailableSkills().map((name) => path.join("skills", name, "SKILL.md"));
     for (const file of ["README.md", ...files]) {
       const commands = fs.readFileSync(path.resolve(__dirname, "..", file), "utf8").match(/npx -.*?github:maxmoneycash\/robuxrank/g);
