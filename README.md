@@ -1,82 +1,72 @@
-# robuxrank-dev
+<p align="center">
+  <img src="assets/banner.png" alt="RobuxRank: live Roblox analytics for developers, showing pass prices for RIVALS compared with Shooter peers" width="100%">
+</p>
 
-Zero-auth **MCP server**, **Claude Code / Cursor AI skills pack**, **CLI**, and **TypeScript SDK** for Roblox developers — backed by [RobuxRank](https://robuxrank.pages.dev/tools)'s free public API.
+<h1 align="center">RobuxRank MCP</h1>
 
-No API key, no sign-up, no scraping. Every tool reads live data from [`https://robuxrank.pages.dev`](https://robuxrank.pages.dev/developers).
+<p align="center">
+  <b>Ask Claude or Cursor how your Roblox game compares, and get live numbers back.</b><br>
+  Benchmark a game against its genre, price passes against peer medians, and spot breakout title trends.<br>
+  Free, no API key, no sign-up.
+</p>
 
----
+<p align="center">
+  <a href="https://robuxrank.pages.dev">robuxrank.pages.dev</a> ·
+  <a href="https://robuxrank.pages.dev/developers">API docs</a> ·
+  <a href="https://robuxrank.pages.dev/tools">Dev tools</a>
+</p>
 
-## Quick Start
+## Install
 
-`--allow-git=root` is for npm 12, which refuses to run a package from GitHub without it. Older versions run fine with it too.
-
-### 1. Claude Code (MCP + Skills)
-
-Add the MCP server:
+**Claude Code**
 
 ```bash
-claude mcp add robuxrank -- npx -y --allow-git=root github:maxmoneycash/robuxrank-dev mcp
+claude mcp add robuxrank -- npx -y github:maxmoneycash/robuxrank-mcp mcp
 ```
 
-Install the 4 Roblox developer skills into `.claude/skills/`:
-
-```bash
-npx -y --allow-git=root github:maxmoneycash/robuxrank-dev install-skills --target claude
-```
-
-### 2. Cursor (MCP + Skills)
-
-Add to `.cursor/mcp.json` (project) or `~/.cursor/mcp.json` (global):
+**Cursor**: add to `.cursor/mcp.json`
 
 ```json
 {
   "mcpServers": {
     "robuxrank": {
       "command": "npx",
-      "args": ["-y", "--allow-git=root", "github:maxmoneycash/robuxrank-dev", "mcp"]
+      "args": ["-y", "github:maxmoneycash/robuxrank-mcp", "mcp"]
     }
   }
 }
 ```
 
-Install the 4 skills into `.cursor/skills/`:
+**Command line**
 
 ```bash
-npx -y --allow-git=root github:maxmoneycash/robuxrank-dev install-skills --target cursor
+npx -y github:maxmoneycash/robuxrank-mcp top --limit 10
 ```
 
-### 3. CLI
+**Skills**: four Roblox workflows for Claude Code and Cursor, installed into `.claude/skills/` and `.cursor/skills/`
 
 ```bash
-npx -y --allow-git=root github:maxmoneycash/robuxrank-dev top --limit 10
-npx -y --allow-git=root github:maxmoneycash/robuxrank-dev passes 6035872082
-npx -y --allow-git=root github:maxmoneycash/robuxrank-dev benchmark 6035872082
-npx -y --allow-git=root github:maxmoneycash/robuxrank-dev charts --country br --device high_end_phone
-npx -y --allow-git=root github:maxmoneycash/robuxrank-dev trends
-npx -y --allow-git=root github:maxmoneycash/robuxrank-dev status --json
+npx -y github:maxmoneycash/robuxrank-mcp install-skills --target both
 ```
 
-Or clone and run locally:
+> npm 12 blocks packages fetched from GitHub unless you allow it. On npm 12, add `--allow-git=root` after `npx -y`. npm 11 and older need nothing extra. Requires Node 20+.
 
-```bash
-git clone https://github.com/maxmoneycash/robuxrank-dev.git
-cd robuxrank-dev
-npm install && npm run build
-node dist/cli.js top --limit 10
-```
+## What you can ask
 
----
+- "My game is universe 6035872082. Are my passes priced high or low compared with other Shooter games?"
+- "Did my last update help? Benchmark universe 10563114921 and compare players before and after each recent update."
+- "Which title words and [TAGS] are surging in new Roblox games, and what's on Brazil's phone charts right now?"
 
 ## Examples
 
-Real output from the live public API, captured on December 24, 2026 at 11:07 PM PT. Numbers change as Roblox does.
+Real output from the live API, captured December 25, 2026 at 12:27 AM PT. Numbers change as Roblox does.
 
-### Compare a game's pass prices with its genre
+### Pass prices vs. genre
 
 ```text
-$ npx -y --allow-git=root github:maxmoneycash/robuxrank-dev passes 6035872082
+$ robuxrank passes 6035872082
 Game Pass Pricing: [🎄] RIVALS (Universe 6035872082)
-Genre: Shooter · Peer games: 74 (684 peer passes)
+Genre: Shooter · Peer games: 74 (685 peer passes)
 Passes: 8 · Median price: R$ 757 vs genre median R$ 295
 
 Pass                      Kind                  Price  Peer Med  vs Med  Pctile
@@ -93,112 +83,113 @@ Starter Bundle!           Pets / items pack     R$ 59    R$ 249   0.24x     P19
 Link: https://robuxrank.pages.dev/game/6035872082/passes
 ```
 
-RIVALS sells 8 passes with a median of R$ 757, against R$ 295 across 74 Shooter games. Its bundles sit between P86 and P97 of peer prices, while the Starter Bundle at R$ 59 is at P19.
-
-### See which games lead right now
+### Benchmark a game against its genre
 
 ```text
-$ npx -y --allow-git=root github:maxmoneycash/robuxrank-dev top --limit 5
-Top Roblox Games (sort=ccu, all genres, showing 5 of 3,924)
+$ robuxrank benchmark 10563114921
+Benchmark: Steal An Egg (Universe 10563114921)
+Genre: Simulation / Tycoon · Peers: 1,285 · Overall percentile: P89.1
+Rank: #3 · CCU: 760,053 (24h +25.1%)
 
-Rank  Universe ID  Game                            Genre             CCU      24h   Peak 24h
-----  -----------  ------------------------------  ----------  ---------  -------  ---------
-  #1    994732206  [FREE 🎁] Blox Fruits           RPG         1,537,929  +233.6%  1,682,439
-  #2  10774764208  Anime Pixel Legends             RPG         1,119,416    -3.7%  1,162,767
-  #3  10563114921  Steal An Egg                    Simulation    742,745   +23.8%  3,152,719
-  #4  10774649708   Chop a Tree and Grow an Egg …  Simulation    359,545   +13.4%    404,070
-  #5   5750914919  Fisch🎄[✨MERRYLIGHT]            Simulation    315,272  +106.3%  1,050,388
+Metric                    Value  Genre Median  Genre P90  Pctile  Genre Rank
+-----------------------  ------  ------------  ---------  ------  ----------
+Players now              760.1K           600       4.5K    P100     #1/1285
+Visits per day           80.55M        174.2K     832.4K    P100      #1/797
+Earnings per day (est.)  309.7K           250       1.8K    P100     #1/1285
+Like ratio                    1             1          1     P59   #526/1285
+Updates in 30 days           40             6         51     P87   #171/1285
+
+Recent updates (6h before vs after):
+Updated               Before 6h   After 6h  Delta
+--------------------  ---------  ---------  -----
+2026-12-25 01:02 UTC    478,325    911,649      —
+2026-12-23 18:04 UTC    655,725    421,700      —
+2026-12-22 18:46 UTC    608,430    391,044      —
+2026-12-22 18:06 UTC    639,322    422,221      —
+2026-12-19 16:02 UTC          —    755,278      —
+2026-12-19 14:59 UTC          —  2,009,667      —
+
+Link: https://robuxrank.pages.dev/game/10563114921/benchmark
+```
+
+### Top games right now
+
+```text
+$ robuxrank top --limit 6
+Top Roblox Games (sort=ccu, all genres, showing 6 of 3,903)
+
+Rank  Universe ID  Game                            Genre                 CCU      24h   Peak 24h
+----  -----------  ------------------------------  --------------  ---------  -------  ---------
+  #1  10774764208  Anime Pixel Legends             RPG             1,149,613    -0.3%  1,151,684
+  #2    994732206  [FREE 🎁] Blox Fruits           RPG               867,111   +89.2%  1,682,439
+  #3  10563114921  Steal An Egg                    Simulation        778,278   +28.1%  3,152,719
+  #4  10774649708   Chop a Tree and Grow an Egg …  Simulation        337,463    -1.6%    404,070
+  #5   5750914919  Fisch🎄[✨MERRYLIGHT]            Simulation        306,900  +102.2%  1,050,388
+  #6   1686885941  Brookhaven 🎁RP                 Roleplay & Av…    280,171    +0.5%    504,002
 
 Live board: https://robuxrank.pages.dev
 ```
 
-### Find title words that are breaking out
+### Breakout title words
 
 ```text
-$ npx -y --allow-git=root github:maxmoneycash/robuxrank-dev trends
-Breakout Title Trends (last 30d vs prior 60d; 704 new games vs 3,482 baseline)
+$ robuxrank trends
+Breakout Title Trends (last 30d vs prior 60d; 703 new games vs 3,483 baseline)
 
 Surging Words:
 Word      Lift  New  Base  CCU Now  Top Example             
 -------  -----  ---  ----  -------  ------------------------
-snipe    15.7x   19     5   20,612  Snipe For Cars          
-truck    14.8x    6     1    7,685  Truck Driver            
-subway    9.9x    4     1    2,948  Don't Miss the Subway   
-horrors   9.9x    4     1   17,121  One Block Horrors But G…
-guns      8.3x    5     2    9,952  Horrors but Drops are G…
-one       6.8x   11     7   36,924  ❄️ Horror One Block [GU…
-glass     5.9x    6     4    2,729  Fill The Glass 💧       
-block     5.0x   16    15   38,582  ❄️ Horror One Block [GU…
-bridge    4.1x    5     5    2,485  Country Glass Bridge! �…
-giant     4.0x    4     4    3,483  [SECRET ROOMS 🔑] Shave…
-factory   3.5x    5     6    3,524  My Chocolate Factory 🍫 
-water     3.3x    4     5   11,982  💧Water Minigames!      
-
-Surging [TAGS]:
-Tag                      Lift  New  CCU Now
+snipe    15.7x   19     5   20,390  Snipe For Cars          
+truck    14.9x    6     1    8,377  Truck Driver            
+subway    9.9x    4     1    3,284  Don't Miss the Subway   
+horrors   9.9x    4     1   17,192  One Block Horrors But G…
+guns      8.3x    5     2    9,636  Horrors but Drops are G…
+one       6.8x   11     7   36,947  ❄️ Horror One Block [GU…
+glass     6.0x    6     4    2,685  Fill The Glass 💧       
+block     5.0x   16    15   38,638  ❄️ Horror One Block [GU…
+bridge    4.1x    5     5    2,441  Country Glass Bridge! �…
+giant     4.0x    4     4    3,649  [SECRET ROOMS 🔑] Shave…
+factory   3.5x    5     6    3,657  My Chocolate Factory 🍫
 ...
 ```
 
-Add `--json` to any command to get the raw API response for scripts.
+Add `--json` to any command for the raw API response.
 
-### Prompts for Claude Code or Cursor
-
-With the MCP server and skills installed, ask in plain language:
-
-- *"My game is universe 6035872082. Are my game passes priced too high or too low compared with other Shooter games, and which prices should I test?"*
-- *"Did my last update help? Benchmark universe 10563114921 against its genre and compare CCU in the 6 hours before and after each recent update."*
-- *"I want to start a new Roblox game. Which title words and [TAGS] are surging, and what's trending on Brazil phone Explore charts right now?"*
-
----
-
-## Included AI Skills (`skills/`)
+## Skills
 
 | Skill | What it does |
 | --- | --- |
-| `roblox-pass-pricing` | Audits Game Pass prices (VIP, 2x, bundles, etc.) against live genre P25/median/P75 peer prices |
-| `roblox-update-benchmark` | Checks Roblox status, benchmarks a game against genre percentiles, and measures before/after update CCU impact |
-| `roblox-breakout-research` | Combines genre medians, 7-day all-time CCU records, regional/device Explore charts, and surging title keywords |
-| `roblox-badge-funnel` | Turns live badge award counts (all-time & 24h) into a progression funnel and isolates onboarding drop-off cliffs |
+| `roblox-pass-pricing` | Compares a game's pass prices (VIP, 2x, bundles…) with live genre peer prices |
+| `roblox-update-benchmark` | Checks Roblox status, benchmarks a game against its genre, and measures players before and after updates |
+| `roblox-breakout-research` | Combines genre medians, new player records, Explore charts by country and device, and surging title words |
+| `roblox-badge-funnel` | Turns badge award counts into a progression funnel and finds the biggest drop-off |
 
-Install into Claude Code, Cursor, or both:
+## MCP tools
 
-```bash
-robuxrank install-skills --target both           # current project (.claude/skills & .cursor/skills)
-robuxrank install-skills --target both --global  # user home directory
-```
+| Tool | What it returns |
+| --- | --- |
+| `robuxrank_top_games` | Tracked games ranked by players, 24h peak, estimated earnings, or trend |
+| `robuxrank_search_games` | Universe IDs for games matching a name |
+| `robuxrank_game_scorecard` | Players now, 1h/6h/24h changes, peaks, visits/day, like ratio, estimated earnings |
+| `robuxrank_game_series` | Player history (24h, 7d, all) |
+| `robuxrank_game_benchmark` | Genre percentiles for players, visits, earnings, likes, plus update impact |
+| `robuxrank_pass_benchmark` | Pass prices vs. genre peer medians, by pass type |
+| `robuxrank_badge_funnel` | Badge funnel with the steepest drop-off |
+| `robuxrank_game_updates` | Detected updates with players before and after |
+| `robuxrank_game_revenue` | Modelled low–mid–high earnings estimate |
+| `robuxrank_game_embed` | Live widget data and an HTML embed snippet |
+| `robuxrank_explore_charts` | Roblox Explore charts by country and device |
+| `robuxrank_market_movers` | Biggest player gainers and losers over 1h, 6h, or 24h |
+| `robuxrank_new_highs` | Games that set a new player record in the last 24h or 7d |
+| `robuxrank_name_trends` | Surging words, title templates, and [TAGS] in new game names |
+| `robuxrank_media_changes` | Recent icon and thumbnail swaps with player changes |
+| `robuxrank_media_gallery` | Current icons and thumbnails of top games |
+| `robuxrank_platform_status` | Roblox status plus players in the top 50 games vs. 1h and 1d ago |
+| `robuxrank_genres` | Players, game count, and estimated earnings by genre |
+| `robuxrank_studios` | Studios ranked by players across their games |
+| `robuxrank_devtools_summary` | One live number per RobuxRank dev tool |
 
----
-
-## MCP Tools (20 Live Endpoints)
-
-| Tool | Endpoint | Description |
-| --- | --- | --- |
-| `robuxrank_top_games` | `/api/v1/leaderboard` | Tracked games ranked by CCU, 24h peak, earnings, or trend (optional genre filter) |
-| `robuxrank_search_games` | `/api/v1/search` | Search tracked games by name to resolve universe IDs |
-| `robuxrank_game_scorecard` | `/api/v1/universes/{id}` | Full live scorecard: CCU, 1h/6h/24h changes, peaks, visits/day, like ratio, est. earnings |
-| `robuxrank_game_series` | `/api/v1/universes/{id}/series` | Historical CCU time series (`24h`, `7d`, `all`; `raw`, `5m`, `1h`) |
-| `robuxrank_game_benchmark` | `/api/v1/universes/{id}/benchmark` | Genre percentiles for CCU, visits, earnings, likes, plus update impact |
-| `robuxrank_pass_benchmark` | `/api/v1/universes/{id}/pass-benchmark` | Public Game Pass prices vs genre peer medians by pass type |
-| `robuxrank_badge_funnel` | `/api/v1/universes/{id}/badge-funnel` | All-time and 24h badge funnel with steepest drop-off cliff |
-| `robuxrank_game_updates` | `/api/v1/universes/{id}/updates` | Detected updates with 3h before/after time-weighted CCU |
-| `robuxrank_game_revenue` | `/api/v1/revenue/game/{id}` | Modelled low–mid–high daily/monthly/yearly Robux & USD revenue estimate |
-| `robuxrank_game_embed` | `/api/v1/embed/game/{id}` | Compact live widget payload + HTML embed snippet |
-| `robuxrank_explore_charts` | `/api/v1/charts` | Roblox Explore charts by country (`all`, `us`, `br`, `ph`, …) and device |
-| `robuxrank_market_movers` | `/api/v1/market/movers` | Biggest CCU gainers and losers over `1h`, `6h`, or `24h` |
-| `robuxrank_new_highs` | `/api/v1/market/new-highs` | Games setting new tracked all-time CCU records (`24h` or `7d`) |
-| `robuxrank_name_trends` | `/api/v1/market/name-trends` | Surging words, title templates, and `[TAGS]` in new games (30d vs prior 60d) |
-| `robuxrank_media_changes` | `/api/v1/market/media-changes` | Recent icon & 16:9 thumbnail swaps with 6h/24h CCU delta |
-| `robuxrank_media_gallery` | `/api/v1/market/media-gallery` | Current icons & thumbnails of top games overall or by genre |
-| `robuxrank_platform_status` | `/api/v1/platform/status` | Roblox official status page + live top-50 CCU pulse |
-| `robuxrank_genres` | `/api/v1/genres` | Total CCU, game count, market share, median CCU & est. daily earnings by genre |
-| `robuxrank_studios` | `/api/v1/studios` | Top Roblox studios ranked by total CCU across their games |
-| `robuxrank_devtools_summary` | `/api/v1/devtools/summary` | One live metric per RobuxRank dev tool |
-
----
-
-## CLI Commands
-
-Every command prints a readable table by default and supports `--json` for scripting:
+## CLI commands
 
 ```text
 robuxrank top [--sort ccu|peak_24h|earnings|trend] [--genre <genre>] [--limit <n>]
@@ -225,32 +216,25 @@ robuxrank mcp
 robuxrank install-skills [--target claude|cursor|both] [--global]
 ```
 
----
-
 ## TypeScript SDK
+
+```bash
+npm install github:maxmoneycash/robuxrank-mcp
+```
 
 ```ts
 import { RobuxRankClient } from "robuxrank-dev";
 
 const rr = new RobuxRankClient();
-
 const passes = await rr.passBenchmark(6035872082);
 console.log(passes.name, passes.summary.my_median, passes.summary.peer_passes?.median);
-
-const charts = await rr.charts({ country: "us", device: "high_end_phone" });
-console.log(charts.charts[0]?.name, charts.charts[0]?.games.slice(0, 3));
 ```
 
----
+The package name is still `robuxrank-dev`, which is why the import uses that name.
 
-## Links
+## Data
 
-- **Web Dev Tools Hub:** https://robuxrank.pages.dev/tools
-- **Public API Docs & Embeds:** https://robuxrank.pages.dev/developers
-- **Explore Charts:** https://robuxrank.pages.dev/charts
-- **New Player Records:** https://robuxrank.pages.dev/records
-
-All game metrics come from Roblox's public APIs; modelled revenue figures are explicitly labelled as estimates.
+Every figure comes from Roblox's public APIs through [RobuxRank](https://robuxrank.pages.dev). Earnings figures are modelled estimates, shown as a low–mid–high range, never real payouts.
 
 ## License
 

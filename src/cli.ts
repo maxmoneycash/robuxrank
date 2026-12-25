@@ -92,7 +92,7 @@ function strFlag(flags: Record<string, string | boolean>, key: string): string |
   return typeof raw === "string" ? raw : undefined;
 }
 
-export const HELP_TEXT = `robuxrank-dev — Live Roblox market data CLI, MCP server & AI skills (powered by RobuxRank)
+export const HELP_TEXT = `robuxrank — Live Roblox market data CLI, MCP server & AI skills (powered by RobuxRank)
 
 Usage:
   robuxrank <command> [args] [options]
@@ -142,7 +142,7 @@ export async function runCli(
   const { command, positionals, flags } = parseCliArgs(argv);
 
   if (flags.version) {
-    io.stdout("robuxrank-dev 0.1.0");
+    io.stdout("robuxrank 0.1.0");
     return 0;
   }
 

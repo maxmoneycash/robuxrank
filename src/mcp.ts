@@ -59,7 +59,7 @@ const universeIdSchema = z
 
 export function createRobuxRankMcpServer(client = new RobuxRankClient()): McpServer {
   const server = new McpServer({
-    name: "robuxrank-dev",
+    name: "robuxrank",
     version: "0.1.0",
   });
 
