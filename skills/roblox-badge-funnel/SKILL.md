@@ -14,9 +14,9 @@ Turn a Roblox game's public badge award counts into an actionable progression fu
 
 ## Workflow
 1. **Resolve the universe ID**
-   - If given a game name, call `robuxrank_search_games` (CLI: `npx -y github:maxmoneycash/robuxrank-mcp search "<name>"`).
+   - If given a game name, call `robuxrank_search_games` (CLI: `npx -y github:maxmoneycash/robuxrank search "<name>"`).
 2. **Pull the live badge funnel**
-   - Call `robuxrank_badge_funnel` (CLI: `npx -y github:maxmoneycash/robuxrank-mcp badges <universeId>`).
+   - Call `robuxrank_badge_funnel` (CLI: `npx -y github:maxmoneycash/robuxrank badges <universeId>`).
    - Inspect both `all_time` and `last_24h` windows:
      - `order`: badges sorted from highest to lowest awards.
      - `steps[id].share_of_top`: fraction of top-badge earners reaching each subsequent badge.
@@ -24,7 +24,7 @@ Turn a Roblox game's public badge award counts into an actionable progression fu
      - `cliff_id` and `cliff_loss`: the single steepest drop-off in the funnel.
    - Check `disabled` badges so retired/seasonal badges aren't confused with active progression.
 3. **Cross-check with game health**
-   - Call `robuxrank_game_scorecard` (CLI: `npx -y github:maxmoneycash/robuxrank-mcp game <universeId>`) to pair funnel retention with `like_ratio`, `visits_per_day`, and `ccu`.
+   - Call `robuxrank_game_scorecard` (CLI: `npx -y github:maxmoneycash/robuxrank game <universeId>`) to pair funnel retention with `like_ratio`, `visits_per_day`, and `ccu`.
 4. **Separate true onboarding cliffs from secret/achievement badges**
    - A huge drop between "Welcome!" and "Complete Tutorial" / "Reach Level 5" is a **critical FTUE leak**.
    - A huge drop into an optional secret, event, or ultra-rare grind badge is expected — call out the distinction clearly so the developer focuses on real progression friction.
