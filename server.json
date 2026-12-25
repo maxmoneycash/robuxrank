@@ -1,0 +1,30 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.maxmoneycash/robuxrank-dev",
+  "title": "RobuxRank",
+  "description": "Live Roblox game benchmarks, pass pricing, badge funnels, charts and trends for devs.",
+  "version": "0.1.0",
+  "websiteUrl": "https://robuxrank.pages.dev/developers",
+  "repository": {
+    "url": "https://github.com/maxmoneycash/robuxrank-dev",
+    "source": "github"
+  },
+  "packages": [
+    {
+      "registryType": "npm",
+      "registryBaseUrl": "https://registry.npmjs.org",
+      "identifier": "robuxrank-dev",
+      "version": "0.1.0",
+      "runtimeHint": "npx",
+      "transport": {
+        "type": "stdio"
+      },
+      "packageArguments": [
+        {
+          "type": "positional",
+          "value": "mcp"
+        }
+      ]
+    }
+  ]
+}

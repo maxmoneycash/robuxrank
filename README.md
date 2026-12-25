@@ -67,15 +67,87 @@ node dist/cli.js top --limit 10
 
 ---
 
-## Example Agent Prompts
+## Examples
 
-Once the MCP server and skills are installed in Claude Code or Cursor, ask directly:
+Real output from the live public API, captured on December 24, 2026 at 11:07 PM PT. Numbers change as Roblox does.
 
-- *"Audit RIVALS's game pass pricing against top Shooter peers and suggest price tests."*
-- *"Benchmark universe 10563114921 against its genre and check whether its last 3 updates lifted CCU."*
-- *"Inspect the badge funnel for universe 6035872082 and find the steepest onboarding drop-off."*
-- *"What title keywords and [TAGS] are surging on Roblox right now, and what's breaking out on Brazil mobile Explore charts?"*
-- *"Is Roblox having an outage right now, or did only my game's CCU drop?"*
+### Compare a game's pass prices with its genre
+
+```text
+$ npx -y --allow-git=root github:maxmoneycash/robuxrank-dev passes 6035872082
+Game Pass Pricing: [🎄] RIVALS (Universe 6035872082)
+Genre: Shooter · Peer games: 74 (684 peer passes)
+Passes: 8 · Median price: R$ 757 vs genre median R$ 295
+
+Pass                      Kind                  Price  Peer Med  vs Med  Pctile
+------------------------  -----------------  --------  --------  ------  ------
+Heavy Duty Bundle!        Pets / items pack  R$ 1,425    R$ 249   5.72x     P97
+Standard Weapons Bundle!  Pets / items pack    R$ 999    R$ 249   4.01x     P95
+Energy Bundle!            Pets / items pack    R$ 975    R$ 249   3.92x     P95
+Classic Bundle!           Pets / items pack    R$ 865    R$ 249   3.47x     P94
+Exogun Bundle!            Pets / items pack    R$ 649    R$ 249   2.61x     P86
+Medkit Bundle!            Pets / items pack    R$ 249    R$ 249   1.00x     P51
+RPG Bundle!               Pets / items pack     R$ 95    R$ 249   0.38x     P22
+Starter Bundle!           Pets / items pack     R$ 59    R$ 249   0.24x     P19
+
+Link: https://robuxrank.pages.dev/game/6035872082/passes
+```
+
+RIVALS sells 8 passes with a median of R$ 757, against R$ 295 across 74 Shooter games. Its bundles sit between P86 and P97 of peer prices, while the Starter Bundle at R$ 59 is at P19.
+
+### See which games lead right now
+
+```text
+$ npx -y --allow-git=root github:maxmoneycash/robuxrank-dev top --limit 5
+Top Roblox Games (sort=ccu, all genres, showing 5 of 3,924)
+
+Rank  Universe ID  Game                            Genre             CCU      24h   Peak 24h
+----  -----------  ------------------------------  ----------  ---------  -------  ---------
+  #1    994732206  [FREE 🎁] Blox Fruits           RPG         1,537,929  +233.6%  1,682,439
+  #2  10774764208  Anime Pixel Legends             RPG         1,119,416    -3.7%  1,162,767
+  #3  10563114921  Steal An Egg                    Simulation    742,745   +23.8%  3,152,719
+  #4  10774649708   Chop a Tree and Grow an Egg …  Simulation    359,545   +13.4%    404,070
+  #5   5750914919  Fisch🎄[✨MERRYLIGHT]            Simulation    315,272  +106.3%  1,050,388
+
+Live board: https://robuxrank.pages.dev
+```
+
+### Find title words that are breaking out
+
+```text
+$ npx -y --allow-git=root github:maxmoneycash/robuxrank-dev trends
+Breakout Title Trends (last 30d vs prior 60d; 704 new games vs 3,482 baseline)
+
+Surging Words:
+Word      Lift  New  Base  CCU Now  Top Example             
+-------  -----  ---  ----  -------  ------------------------
+snipe    15.7x   19     5   20,612  Snipe For Cars          
+truck    14.8x    6     1    7,685  Truck Driver            
+subway    9.9x    4     1    2,948  Don't Miss the Subway   
+horrors   9.9x    4     1   17,121  One Block Horrors But G…
+guns      8.3x    5     2    9,952  Horrors but Drops are G…
+one       6.8x   11     7   36,924  ❄️ Horror One Block [GU…
+glass     5.9x    6     4    2,729  Fill The Glass 💧       
+block     5.0x   16    15   38,582  ❄️ Horror One Block [GU…
+bridge    4.1x    5     5    2,485  Country Glass Bridge! �…
+giant     4.0x    4     4    3,483  [SECRET ROOMS 🔑] Shave…
+factory   3.5x    5     6    3,524  My Chocolate Factory 🍫 
+water     3.3x    4     5   11,982  💧Water Minigames!      
+
+Surging [TAGS]:
+Tag                      Lift  New  CCU Now
+...
+```
+
+Add `--json` to any command to get the raw API response for scripts.
+
+### Prompts for Claude Code or Cursor
+
+With the MCP server and skills installed, ask in plain language:
+
+- *"My game is universe 6035872082. Are my game passes priced too high or too low compared with other Shooter games, and which prices should I test?"*
+- *"Did my last update help? Benchmark universe 10563114921 against its genre and compare CCU in the 6 hours before and after each recent update."*
+- *"I want to start a new Roblox game. Which title words and [TAGS] are surging, and what's trending on Brazil phone Explore charts right now?"*
 
 ---
 
