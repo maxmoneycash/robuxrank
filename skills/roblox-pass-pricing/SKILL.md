@@ -14,10 +14,10 @@ Audit a Roblox game's public Game Pass catalog against live peer pricing in its 
 
 ## Workflow
 1. **Resolve the target universe ID**
-   - If the developer gave a game name instead of a universe ID, call `robuxrank_search_games` (CLI fallback: `npx -y github:maxmoneycash/robuxrank-dev search "<name>"`).
-   - If they are pricing a *new* unreleased game, pick 2–3 top reference games in their target genre via `robuxrank_top_games` with `genre` set (CLI: `npx -y github:maxmoneycash/robuxrank-dev top --genre "<Genre>" --limit 10`).
+   - If the developer gave a game name instead of a universe ID, call `robuxrank_search_games` (CLI fallback: `npx -y --allow-git=root github:maxmoneycash/robuxrank-dev search "<name>"`).
+   - If they are pricing a *new* unreleased game, pick 2–3 top reference games in their target genre via `robuxrank_top_games` with `genre` set (CLI: `npx -y --allow-git=root github:maxmoneycash/robuxrank-dev top --genre "<Genre>" --limit 10`).
 2. **Pull live pass benchmarks**
-   - Call `robuxrank_pass_benchmark` for the target universe ID (or each reference game). CLI fallback: `npx -y github:maxmoneycash/robuxrank-dev passes <universeId>`.
+   - Call `robuxrank_pass_benchmark` for the target universe ID (or each reference game). CLI fallback: `npx -y --allow-git=root github:maxmoneycash/robuxrank-dev passes <universeId>`.
    - Note `summary.my_median` vs `summary.peer_passes.median`, `peer_games`, and each pass's `kind`, `price`, `peer.p25`, `peer.median`, `peer.p75`, `vs_median`, and `percentile`.
 3. **Cross-check monetization context**
    - Call `robuxrank_game_scorecard` and `robuxrank_game_revenue` (clearly label revenue numbers as *estimates*) to understand the game's scale, like ratio, and daily visits before recommending price changes.

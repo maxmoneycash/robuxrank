@@ -16,10 +16,11 @@ describe("AI Skills pack", () => {
   });
 
   it("runs the CLI from GitHub, since robuxrank-dev is not on npm", () => {
-    for (const name of listAvailableSkills()) {
-      const body = fs.readFileSync(path.resolve(__dirname, "../skills", name, "SKILL.md"), "utf8");
-      expect(body).toContain("npx -y github:maxmoneycash/robuxrank-dev ");
-      expect(body).not.toMatch(/npx (-y )?robuxrank-dev/);
+    const files = listAvailableSkills().map((name) => path.join("skills", name, "SKILL.md"));
+    for (const file of ["README.md", ...files]) {
+      const commands = fs.readFileSync(path.resolve(__dirname, "..", file), "utf8").match(/npx -.*?robuxrank-dev/g);
+      // npm 12 refuses GitHub packages without --allow-git.
+      expect(new Set(commands), file).toEqual(new Set(["npx -y --allow-git=root github:maxmoneycash/robuxrank-dev"]));
     }
   });
 

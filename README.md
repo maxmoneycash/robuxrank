@@ -8,18 +8,20 @@ No API key, no sign-up, no scraping. Every tool reads live data from [`https://r
 
 ## Quick Start
 
+`--allow-git=root` is for npm 12, which refuses to run a package from GitHub without it. Older versions run fine with it too.
+
 ### 1. Claude Code (MCP + Skills)
 
 Add the MCP server:
 
 ```bash
-claude mcp add robuxrank -- npx -y github:maxmoneycash/robuxrank-dev mcp
+claude mcp add robuxrank -- npx -y --allow-git=root github:maxmoneycash/robuxrank-dev mcp
 ```
 
 Install the 4 Roblox developer skills into `.claude/skills/`:
 
 ```bash
-npx -y github:maxmoneycash/robuxrank-dev install-skills --target claude
+npx -y --allow-git=root github:maxmoneycash/robuxrank-dev install-skills --target claude
 ```
 
 ### 2. Cursor (MCP + Skills)
@@ -31,7 +33,7 @@ Add to `.cursor/mcp.json` (project) or `~/.cursor/mcp.json` (global):
   "mcpServers": {
     "robuxrank": {
       "command": "npx",
-      "args": ["-y", "github:maxmoneycash/robuxrank-dev", "mcp"]
+      "args": ["-y", "--allow-git=root", "github:maxmoneycash/robuxrank-dev", "mcp"]
     }
   }
 }
@@ -40,18 +42,18 @@ Add to `.cursor/mcp.json` (project) or `~/.cursor/mcp.json` (global):
 Install the 4 skills into `.cursor/skills/`:
 
 ```bash
-npx -y github:maxmoneycash/robuxrank-dev install-skills --target cursor
+npx -y --allow-git=root github:maxmoneycash/robuxrank-dev install-skills --target cursor
 ```
 
 ### 3. CLI
 
 ```bash
-npx -y github:maxmoneycash/robuxrank-dev top --limit 10
-npx -y github:maxmoneycash/robuxrank-dev passes 6035872082
-npx -y github:maxmoneycash/robuxrank-dev benchmark 6035872082
-npx -y github:maxmoneycash/robuxrank-dev charts --country br --device high_end_phone
-npx -y github:maxmoneycash/robuxrank-dev trends
-npx -y github:maxmoneycash/robuxrank-dev status --json
+npx -y --allow-git=root github:maxmoneycash/robuxrank-dev top --limit 10
+npx -y --allow-git=root github:maxmoneycash/robuxrank-dev passes 6035872082
+npx -y --allow-git=root github:maxmoneycash/robuxrank-dev benchmark 6035872082
+npx -y --allow-git=root github:maxmoneycash/robuxrank-dev charts --country br --device high_end_phone
+npx -y --allow-git=root github:maxmoneycash/robuxrank-dev trends
+npx -y --allow-git=root github:maxmoneycash/robuxrank-dev status --json
 ```
 
 Or clone and run locally:
